@@ -785,26 +785,6 @@ function App() {
         </header>
 
         <div className="page-container">
-          {!isDesktopRuntime() ? (
-            <div className="browser-workspace-banner" role="status">
-              <CheckCircle2 size={18} />
-              <p>
-                <strong>Try this first.</strong> Drop your ComfyUI images on Recipes to review and organize a batch. Or open{" "}
-                <button
-                  type="button"
-                  className="banner-link"
-                  onClick={() => {
-                    setPage("recipes");
-                    setRequested({ type: "recipe", id: "recipe-rain" });
-                  }}
-                >
-                  Neon street in the rain
-                </button>{" "}
-                and choose Export ComfyUI workflow. Checkpoint recipes download
-                as an editable graph. Imported original graphs can also be exported unchanged, including FLUX and custom nodes. The library stays in this browser.
-              </p>
-            </div>
-          ) : null}
           {health?.recoveryMode ? (
             <div className="recovery-banner" role="alert">
               <span><ShieldAlert size={21} /></span>

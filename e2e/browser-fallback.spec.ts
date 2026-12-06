@@ -6,7 +6,7 @@ test("browser fallback supports the five destinations and a snippet creation jou
   await page.goto("./");
 
   await expect(page.locator(".runtime-label")).toContainText("Browser workspace");
-  await expect(page.getByText("Try this first.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Compare example outputs" })).toBeVisible();
   const destinations = [
     ["Recipes", "Recipes"],
     ["Snippets", "Snippets"],
@@ -89,6 +89,29 @@ test("browser fallback supports the five destinations and a snippet creation jou
   await settings.getByRole("button", { name: "Test translation" }).click();
   await expect(settings.getByText(/Prompt translation requires the desktop app/)).toBeVisible();
   await expect(settings.getByRole("button", { name: "Test translation" })).toBeEnabled();
+});
+
+test("the browser example compares two sample outputs without adding recipes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  const recipes = page.locator(".recipe-card");
+  await expect(recipes).toHaveCount(3);
+  await page.getByRole("button", { name: "Compare example outputs" }).click();
+  const comparison = page.getByRole("dialog", { name: "Compare example outputs" });
+  for (const name of ["Amber neon", "Blue-violet neon"]) {
+    await expect(comparison.getByRole("img", { name: `Result for ${name}` })).toHaveJSProperty("complete", true);
+    expect(await comparison.getByRole("img", { name: `Result for ${name}` }).evaluate(
+      (image) => (image as HTMLImageElement).naturalWidth,
+    )).toBeGreaterThan(0);
+  }
+  await expect(comparison.getByRole("status")).toHaveText("3 fields differ");
+  await expect(comparison.getByRole("rowheader", { name: /Ordered LoRAs/ })).toBeVisible();
+  await expect(comparison.getByRole("rowheader", { name: /Steps/ })).toBeVisible();
+  await comparison.getByRole("button", { name: "Done" }).click();
+  await expect(recipes).toHaveCount(3);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import my files" }).click();
+  expect((await chooser).isMultiple()).toBe(true);
 });
 
 test("recipe resource search, responsive LoRA picker and empty parameters work together", async ({

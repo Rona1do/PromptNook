@@ -5,7 +5,7 @@ import { readableError } from "../lib/errors";
 import { recipeFingerprint } from "../lib/recipeFingerprint";
 import { Badge, Button, Modal } from "./ui";
 
-type ImportStatus = "reading" | "ready" | "invalid" | "saving" | "saved" | "failed";
+type ImportStatus = "reading" | "ready" | "invalid" | "saving" | "saved" | "failed" | "existing";
 interface ImportRow {
   file: File;
   status: ImportStatus;
@@ -16,12 +16,13 @@ interface ImportRow {
   previewUrl?: string;
 }
 
-export function RecipeImportDialog({ files, recipes, resources, privacyMode, onSave,
+export function RecipeImportDialog({ files, recipes, resources, privacyMode, folder, onSave,
   importCover, onClose, onToast }: {
   files: File[];
   recipes: Recipe[];
   resources: Resource[];
   privacyMode: boolean;
+  folder?: { paths: ReadonlyMap<File, string>; onKnownFile: (file: File, fingerprint: string) => void };
   onSave: (recipe: RecipeInput) => Promise<void>;
   importCover: (file: File) => Promise<Asset>;
   onClose: () => void;
@@ -32,7 +33,7 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
   })));
   const [saving, setSaving] = useState(false);
   const saveLock = useRef(false);
-  const initial = useRef({ files, recipes, resources });
+  const initial = useRef({ files, recipes, resources, folder });
 
   function updateRow(index: number, update: Partial<ImportRow>) {
     setRows((current) => current.map((row, i) => i === index ? { ...row, ...update } : row));
@@ -42,9 +43,10 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
     let active = true;
     const previews: string[] = [];
     const snapshot = initial.current;
-    const known = new Map(snapshot.recipes.map((recipe) => [
+    const existing = new Map(snapshot.recipes.map((recipe) => [
       recipeFingerprint(recipe, snapshot.resources), recipe.title || "Untitled recipe",
     ]));
+    const known = new Map(existing);
     async function readFiles() {
       for (const [index, file] of snapshot.files.entries()) {
         if (!active) break;
@@ -57,8 +59,13 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
           if (!active) break;
           const recipe = toRecipeInput(draft, snapshot.resources);
           const fingerprint = recipeFingerprint(recipe, snapshot.resources);
+          if (snapshot.folder && existing.has(fingerprint)) {
+            snapshot.folder.onKnownFile(file, fingerprint);
+            updateRow(index, { status: "existing" });
+            continue;
+          }
           const duplicateOf = known.get(fingerprint);
-          if (!duplicateOf) known.set(fingerprint, file.name);
+          if (!duplicateOf) known.set(fingerprint, snapshot.folder?.paths.get(file) || file.name);
           let previewUrl: string | undefined;
           if (file.type === "image/png" || /\.png$/i.test(file.name)) {
             previewUrl = URL.createObjectURL(file);
@@ -82,6 +89,8 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
   const savedCount = rows.filter((row) => row.status === "saved").length;
   const errorCount = rows.filter((row) => ["invalid", "failed"].includes(row.status)).length;
   const duplicateCount = rows.filter((row) => row.duplicateOf).length;
+  const existingCount = rows.filter((row) => row.status === "existing").length;
+  const labelFor = (file: File) => folder?.paths.get(file) || file.name;
 
   async function saveSelected() {
     if (saveLock.current || reading || !selected.length) return;
@@ -103,6 +112,7 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
             updateRow(index, { recipe });
           }
           await onSave(recipe);
+          if (folder) folder.onKnownFile(row.file, recipeFingerprint(recipe, initial.current.resources));
           updateRow(index, { status: "saved", selected: false });
           saved += 1;
         } catch (error) {
@@ -124,7 +134,7 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
   }
 
   return (
-    <Modal title="Review recipe imports" eyebrow="Batch import" size="lg"
+    <Modal title="Review recipe imports" eyebrow={folder ? "Folder import" : "Batch import"} size="lg"
       onClose={() => { if (!saveLock.current) onClose(); }}
       footer={<>
         <span className="import-footer-status" role="status" aria-live="polite">
@@ -137,21 +147,24 @@ export function RecipeImportDialog({ files, recipes, resources, privacyMode, onS
       </>}
     >
       <div className="recipe-import-review" aria-busy={reading || saving}>
-        <p>Review generation data before adding it to this workspace. Matching prompts, models, ordered LoRAs, and parameters are unchecked by default. You can select duplicates to keep another copy.</p>
+        <p>{folder
+          ? "Files that match recipes already in this workspace are skipped. Review the remaining files before saving."
+          : "Review generation data before adding it to this workspace. Duplicates are unchecked by default. You can select a duplicate to keep another copy."}</p>
         <div className="import-review-toolbar">
-          <span>{files.length} files · {duplicateCount} duplicates</span>
+          <span>{files.length} files · {duplicateCount} duplicates{existingCount ? ` · ${existingCount} already in this workspace` : ""}</span>
           <Button variant="ghost" size="sm" disabled={reading || saving} onClick={selectNew}>Select new recipes</Button>
           <Button variant="ghost" size="sm" disabled={reading || saving}
             onClick={() => setRows((current) => current.map((row) => ({ ...row, selected: false })))}>Deselect all</Button>
         </div>
+        {existingCount === files.length ? <p>No new recipes in this batch.</p> : null}
         <ul className="import-review-list">
-          {rows.map((row, index) => (
+          {rows.map((row, index) => row.status === "existing" ? null : (
             <li className="import-review-row" key={index}>
               <div className="import-review-heading">
-                <input type="checkbox" aria-label={`Import ${row.file.name}`}
+                <input type="checkbox" aria-label={`Import ${labelFor(row.file)}`}
                   checked={row.selected} disabled={reading || saving || !["ready", "failed"].includes(row.status)}
                   onChange={(event) => updateRow(index, { selected: event.target.checked })} />
-                <strong>{row.file.name}</strong>
+                <strong>{labelFor(row.file)}</strong>
                 <Badge tone={row.status === "saved" ? "success" : row.error ? "danger" : row.duplicateOf ? "warning" : "neutral"}>
                   {row.status === "ready" ? row.duplicateOf ? "Duplicate" : "Ready" : row.status === "invalid" ? "Cannot import" : row.status === "failed" ? "Save failed" : row.status === "saved" ? "Saved" : row.status === "saving" ? "Saving…" : "Reading…"}
                 </Badge>

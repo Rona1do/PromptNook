@@ -4,8 +4,8 @@ import { compareRecipes } from "../lib/recipeComparison";
 import { deriveRecipeTitle } from "../lib/recipeTitle";
 import { Button, Field, Modal, Select } from "./ui";
 
-export function RecipeCompareDialog({ recipes, resources, privacyMode, onClose }: {
-  recipes: Recipe[]; resources: Resource[]; privacyMode: boolean; onClose: () => void;
+export function RecipeCompareDialog({ recipes, resources = [], privacyMode, example = false, onClose }: {
+  recipes: Recipe[]; resources?: Resource[]; privacyMode: boolean; example?: boolean; onClose: () => void;
 }) {
   const [leftId, setLeftId] = useState(recipes[0]?.id || "");
   const [rightId, setRightId] = useState(recipes[1]?.id || "");
@@ -20,18 +20,29 @@ export function RecipeCompareDialog({ recipes, resources, privacyMode, onClose }
     const image = recipe.assets.find((asset) => asset.id === recipe.coverAssetId) || recipe.assets[0];
     return image?.url ? <img src={image.url} alt={`Result for ${title(recipe)}`} /> : <div className="compare-no-image">No cover image</div>;
   }
-  return <Modal title="Compare recipes" eyebrow="Results & settings" size="xl" onClose={onClose}
+  return <Modal title={example ? "Compare example outputs" : "Compare recipes"} eyebrow="Results & settings" size={example ? "lg" : "xl"} onClose={onClose}
     footer={<Button variant="secondary" onClick={onClose}>Done</Button>}>
     <div className="recipe-comparison">
-      <div className="compare-selectors">
+      {example ? (
+        <p className="compare-example-note">The same rainy street in two color grades, with illustrative ComfyUI settings.</p>
+      ) : <div className="compare-selectors">
         {[ { label: "Left recipe", id: leftId, setter: setLeftId }, { label: "Right recipe", id: rightId, setter: setRightId } ].map(({label, id, setter}) =>
           <Field key={label} label={label}>
             <Select value={id} onChange={(event) => setter(event.target.value)}>
               {recipes.map((recipe) => <option key={recipe.id} value={recipe.id}>{title(recipe)}</option>)}
             </Select>
           </Field>)}
-      </div>
-      {left && right && !privacyMode ? <div className="compare-covers">{cover(left)}{cover(right)}</div> : null}
+      </div>}
+      {left && right && !privacyMode ? (
+        <div className={example ? "compare-covers example-covers" : "compare-covers"}>
+          {[left, right].map((recipe, index) => (
+            <figure key={index}>
+              {cover(recipe)}
+              {example ? <figcaption>{title(recipe)}</figcaption> : null}
+            </figure>
+          ))}
+        </div>
+      ) : null}
       <div className="compare-summary">
         <span role="status">{fields.filter((field) => field.different).length} fields differ</span>
         <label><input type="checkbox" checked={onlyDifferences} onChange={(event) => setOnlyDifferences(event.target.checked)} /> Only differences</label>

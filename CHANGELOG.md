@@ -4,6 +4,15 @@ All notable changes will be documented here. The format follows Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- Import a ComfyUI output folder, including its subfolders, and review new recipes in batches. Directory rescans skip unchanged files already represented in the active workspace.
+- Open a read-only example comparison from the browser workspace without adding sample recipes to the library.
+
+### Changed
+
+- Lead the browser workspace, bilingual README, and social preview with a side-by-side output comparison.
+
 ## [0.3.0-beta.1] - 2026-10-05
 
 ### Added

@@ -1,8 +1,8 @@
 <div align="center">
   <img src="public/promptnook-icon.png" alt="PromptNook 图标" width="128" />
   <h1>PromptNook</h1>
-  <p><strong>为 ComfyUI 创作者设计的本地优先配方库。</strong></p>
-  <p>批量整理已有出图，比较配方和结果，保留并导出原始 ComfyUI 图。</p>
+  <p><strong>找回 ComfyUI 出图参数，并排看清两次生成改了什么。</strong></p>
+  <p>批量整理出图目录，对比提示词、LoRA 和采样参数，随时取回原始工作流。</p>
 
   **[立即体验浏览器 Demo →](https://rona1do.github.io/PromptNook/)** ·
   **[下载 Windows 预览版](https://github.com/Rona1do/PromptNook/releases/tag/v0.3.0-beta.1)** ·
@@ -11,15 +11,15 @@
 
 [English](README.md)
 
-把 ComfyUI 的 PNG 或 workflow JSON 拖进[浏览器工作区](https://rona1do.github.io/PromptNook/)。PromptNook 会把它收成一条配方：checkpoint 或 diffusion model、按顺序的 LoRA、Prompt 和采样参数，并把 checkpoint 文生图配方再导出成可编辑的 ComfyUI 图。不需要账号，资料留在这个浏览器里。
-
-![PromptNook 导出到 ComfyUI 的演示](docs/promptnook-comfyui-demo.gif)
+![并排对比同一雨夜场景的提示词、LoRA 和采样步数](docs/screenshots/example-comparison.png)
 
 ## 60 秒上手
 
-1. 打开[浏览器工作区](https://rona1do.github.io/PromptNook/)。
-2. 把一张或一批 ComfyUI PNG、workflow JSON 拖到 **Recipes**。预览 Prompt、模型、LoRA 和采样设置，勾选后点击 **Import selected** 入库，PNG 会成为封面；重复配方默认不勾选。
-3. 打开导入的配方，点击 **Export original graph** 取回原始工作流。checkpoint 配方或示例 **Neon street in the rain** 可通过 **Export ComfyUI workflow** 按已保存字段重新生成节点图。点击 **Compare recipes** 比较出图和参数差异。
+1. 打开[浏览器工作区](https://rona1do.github.io/PromptNook/)，点 **Compare example outputs** 并排看一组示例。无需注册。
+2. 点 **Import my files** 选文件，或点 **Choose folder** 选择 ComfyUI 的 `output` 目录。预览后再入库。目录导入会跳过当前工作区已有的配方，PNG 会成为封面。
+3. 点 **Compare recipes** 比较自己导入的两次出图。文件中有原始工作流时，可打开配方并点 **Export original graph** 取回。
+
+支持保留目录访问权限的浏览器可在当前配方页点 **Scan again**。其他浏览器重新选择同一个目录即可。导入包含子目录，文件较多时分批预览。
 
 导入的 FLUX 和自定义节点图可通过 **Export original graph** 按原样导出；配方编辑不会覆盖原图，按编辑后的 FLUX 配方重新生成图仍需专用模板。Windows 桌面版仍为未签名 beta，额外提供目录扫描、SQLite 和可校验备份，安装时可能出现 SmartScreen 警告。桌面数据库升级到 schema 6，升级前请备份。
 
@@ -73,6 +73,8 @@ PromptNook 不要求注册云端账号，也不会上传你的资料库；相比
 ## ComfyUI 导出
 
 通过 **Export original graph** 按原样导出导入的 UI 工作流或 API prompt，包括 FLUX 和自定义节点。通过 **Export ComfyUI workflow** 根据已保存的 checkpoint 文生图配方重新生成可编辑节点图，并提示缺失的资源引用。按编辑后的 FLUX 配方重新生成图仍需专用模板。兼容性和字段映射见 [docs/COMFYUI_EXPORT.md](docs/COMFYUI_EXPORT.md)。
+
+![从已保存的配方导出可编辑的 checkpoint 工作流](docs/promptnook-comfyui-demo.gif)
 
 ## 当前平台
 

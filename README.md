@@ -1,8 +1,8 @@
 <div align="center">
   <img src="public/promptnook-icon.png" alt="PromptNook icon" width="128" />
   <h1>PromptNook</h1>
-  <p><strong>A local-first recipe library for ComfyUI creators.</strong></p>
-  <p>Organize a batch of generations. Compare the recipes behind your results. Keep and export the original ComfyUI graph.</p>
+  <p><strong>See what changed between two ComfyUI outputs.</strong></p>
+  <p>Organize your output folder, compare prompts, LoRAs, and settings, and get the original workflow back.</p>
 
   [![CI](https://github.com/Rona1do/PromptNook/actions/workflows/ci.yml/badge.svg)](https://github.com/Rona1do/PromptNook/actions/workflows/ci.yml)
   [![Browser workspace: ready](https://img.shields.io/badge/browser_workspace-ready-238636.svg)](https://rona1do.github.io/PromptNook/)
@@ -14,17 +14,17 @@
   [ComfyUI export details](docs/COMFYUI_EXPORT.md)
 </div>
 
-Drop your ComfyUI PNGs or workflow JSON into the [browser workspace](https://rona1do.github.io/PromptNook/). Review and organize recipes, skip duplicates, compare results, and export a preserved original graph, including FLUX and custom nodes. Saved checkpoint text-to-image recipes can also generate a new editable graph. No account. The library stays in that browser.
-
-![PromptNook to ComfyUI workflow demo](docs/promptnook-comfyui-demo.gif)
+![Two versions of the same rainy street compared by prompt, LoRA, and steps](docs/screenshots/example-comparison.png)
 
 [简体中文](README.zh-CN.md)
 
 ## Try it in 60 seconds
 
-1. Open the [browser workspace](https://rona1do.github.io/PromptNook/).
-2. Drop one or more ComfyUI PNGs or workflow JSON files onto **Recipes**. Review the prompts, models, LoRAs, and settings, then choose **Import selected**. PNGs become covers; matching generation duplicates are unchecked by default.
-3. Open an imported recipe and choose **Export original graph** to get its unchanged graph. For a saved checkpoint recipe, or the starter **Neon street in the rain**, choose **Export ComfyUI workflow** to build a graph from recipe fields. Use **Compare recipes** to inspect result and parameter differences.
+1. Open the [browser workspace](https://rona1do.github.io/PromptNook/) and click **Compare example outputs** for a side-by-side example. No account is needed.
+2. Click **Import my files** or select **Choose folder** and pick your ComfyUI `output` folder. Review the files before saving them. Folder import skips recipes already present in the active workspace, and PNGs become covers.
+3. Use **Compare recipes** on two of your imports to see what changed. Open a recipe and choose **Export original graph** to recover its preserved workflow when one was embedded in the file.
+
+Use **Scan again** when the browser can keep the selected folder open. In other browsers, select the folder again. Subfolders are included and larger folders are reviewed in batches.
 
 Imported FLUX and custom-node graphs export unchanged through **Export original graph**. Rebuilding a graph from edited FLUX recipe fields still needs a dedicated template. The Windows app remains an unsigned beta; it adds folder scanning, SQLite, and verified backups. Windows may show a SmartScreen warning. Desktop schema upgrades to 6; back up before upgrading.
 
@@ -84,6 +84,8 @@ The screenshots use repository sample data. They do not contain a maintainer's p
 ## ComfyUI export
 
 Use **Export original graph** for an imported UI workflow or API prompt, including FLUX and custom nodes. This exports the saved snapshot unchanged. Use **Export ComfyUI workflow** to regenerate a checkpoint text-to-image graph from saved recipe fields, with warnings for unresolved model references. Edited FLUX recipe fields still need a dedicated template. See [the export design and compatibility notes](docs/COMFYUI_EXPORT.md).
+
+![Export an editable checkpoint workflow from a saved recipe](docs/promptnook-comfyui-demo.gif)
 
 ## Platform and release status
 

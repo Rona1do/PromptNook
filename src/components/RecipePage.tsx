@@ -46,6 +46,7 @@ import type {
   Resource,
 } from "../types";
 import { api, isDesktopRuntime } from "../lib/api";
+import { comparisonExample } from "../lib/comparisonExample";
 import { readableError } from "../lib/errors";
 import { recipeExportDeferred } from "../lib/comfyuiImport";
 import { deriveRecipeTitle } from "../lib/recipeTitle";
@@ -60,7 +61,7 @@ import {
 } from "../lib/lastGenerationParams";
 import { PromptChipEditor } from "./PromptChipEditor";
 import { RevisionHistory } from "./RevisionHistory";
-import { RecipeImportDialog } from "./RecipeImportDialog";
+import { RecipeImport } from "./RecipeImport";
 import { RecipeCompareDialog } from "./RecipeCompareDialog";
 
 type RecipeFilter = "all" | "favorite" | "reproducible" | "draft";
@@ -1881,11 +1882,7 @@ export function RecipePage({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"updated" | "rating" | "usage">("updated");
   const [editing, setEditing] = useState<Recipe | "new" | null>(null);
-  const [importDrag, setImportDrag] = useState(false);
-  const [importFiles, setImportFiles] = useState<File[] | null>(null);
-  const [comparing, setComparing] = useState(false);
-  const importRef = useRef<HTMLInputElement>(null);
-  const importDragDepth = useRef(0);
+  const [comparison, setComparison] = useState<"library" | "example" | null>(null);
 
   useEffect(() => {
     if (!requestedRecipeId) return;
@@ -1948,10 +1945,10 @@ export function RecipePage({
         <div>
           <span className="eyebrow">Ideas & results</span>
           <h1>Recipes</h1>
-          <p>Drop a ComfyUI PNG or workflow to keep the prompt, model, LoRAs, and settings.</p>
+          <p>Find, compare, and reuse past generations.</p>
         </div>
         <div className="page-actions">
-          <Button variant="secondary" disabled={recipes.length < 2} onClick={() => setComparing(true)}>
+          <Button variant="secondary" disabled={recipes.length < 2} onClick={() => setComparison("library")}>
             Compare recipes
           </Button>
           <Button
@@ -1970,62 +1967,18 @@ export function RecipePage({
         </div>
       </header>
 
-      <section
-        className={clsx("import-drop-zone", importDrag && "is-active")}
-        onDragEnter={(event) => {
-          event.preventDefault();
-          importDragDepth.current += 1;
-          setImportDrag(true);
-        }}
-        onDragOver={(event) => {
-          event.preventDefault();
-        }}
-        onDragLeave={() => {
-          importDragDepth.current = Math.max(0, importDragDepth.current - 1);
-          if (importDragDepth.current === 0) setImportDrag(false);
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          importDragDepth.current = 0;
-          setImportDrag(false);
-          const files = Array.from(event.dataTransfer.files);
-          if (files.length && !importFiles) setImportFiles(files);
-        }}
-      >
-        <FileImage size={22} />
-        <div className="import-copy">
-          <strong>Drop ComfyUI images or workflows</strong>
-          <small>
-            Import a batch of PNGs, workflow JSON, or A1111 text files. Preview and select recipes before saving; duplicates are skipped by default.
-          </small>
-        </div>
-        <Button
-          variant="secondary"
-          disabled={!!importFiles}
-          onClick={() => importRef.current?.click()}
-        >
-          Choose files
-        </Button>
-        <input
-          ref={importRef}
-          type="file"
-          hidden
-          multiple
-          aria-label="Import recipe files"
-          accept=".png,.json,.txt,image/png,application/json,text/plain"
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            event.target.value = "";
-            if (files.length && !importFiles) setImportFiles(files);
-          }}
+      <RecipeImport recipes={recipes} resources={resources} privacyMode={privacyMode}
+        onOpenExample={isDesktopRuntime() ? undefined : () => setComparison("example")}
+        onSave={onImportSave ?? onSave} importCover={fileToAsset} onToast={onToast} />
+      {comparison ? (
+        <RecipeCompareDialog
+          recipes={comparison === "example" ? comparisonExample : recipes}
+          resources={comparison === "library" ? resources : undefined}
+          example={comparison === "example"}
+          privacyMode={privacyMode}
+          onClose={() => setComparison(null)}
         />
-      </section>
-
-      {importFiles ? <RecipeImportDialog files={importFiles} recipes={recipes} resources={resources}
-        privacyMode={privacyMode} onSave={onImportSave ?? onSave} importCover={fileToAsset}
-        onClose={() => setImportFiles(null)} onToast={onToast} /> : null}
-      {comparing ? <RecipeCompareDialog recipes={recipes} resources={resources} privacyMode={privacyMode}
-        onClose={() => setComparing(false)} /> : null}
+      ) : null}
 
       <section className="toolbar">
         <div className="segmented-filter" aria-label="Recipe filters">

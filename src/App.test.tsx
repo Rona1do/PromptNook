@@ -24,7 +24,7 @@ describe("PromptNook browser fallback smoke", () => {
     }
     expect(screen.getByText("Browser workspace")).toBeInTheDocument();
     expect(
-      screen.getByText("Try this first."),
+      screen.getByRole("button", { name: "Compare example outputs" }),
     ).toBeInTheDocument();
 
     fireEvent.click(

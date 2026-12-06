@@ -117,50 +117,48 @@
 
       .product-shot {
         align-self: center;
-        width: 660px;
-        height: 454px;
-        overflow: hidden;
+        width: 100%;
+        padding: 18px;
         border: 1px solid rgba(255,255,255,.2);
         border-radius: 25px;
         background: #f7f8fd;
         box-shadow: 0 38px 75px rgba(0,0,0,.42), 0 0 0 8px rgba(255,255,255,.045);
-        transform: perspective(1200px) rotateY(-4deg) rotateX(1deg);
+        color: #252953;
       }
 
-      .window-bar {
-        height: 42px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 17px;
-        background: rgba(242,244,251,.98);
-        border-bottom: 1px solid #e1e4ef;
+      .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
       }
 
-      .dot { width: 11px; height: 11px; border-radius: 50%; }
-      .dot:nth-child(1) { background: #ff766f; }
-      .dot:nth-child(2) { background: #ffc65a; }
-      .dot:nth-child(3) { background: #48c98b; }
+      figure { margin: 0; }
 
       .product-shot img {
         display: block;
-        width: 894px;
-        height: auto;
-        transform: translate(-67px, -3px);
+        width: 100%;
+        height: 336px;
+        object-fit: cover;
+        object-position: center 65%;
+        border-radius: 11px;
       }
 
-      .privacy {
-        position: absolute;
-        right: 18px;
-        bottom: 17px;
-        padding: 9px 13px;
-        border: 1px solid rgba(255,255,255,.28);
-        border-radius: 12px;
-        background: rgba(12,18,48,.86);
-        color: #fff;
-        font-size: 13px;
+      figcaption {
+        padding: 10px 1px;
+        font-size: 15px;
+        font-weight: 750;
+      }
+
+      .changed {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #ebe9ff;
+        color: #392d88;
+        font-size: 15px;
         font-weight: 700;
-        box-shadow: 0 8px 20px rgba(0,0,0,.24);
       }
     </style>
   </head>
@@ -171,20 +169,27 @@
         <div class="brand-name">PromptNook</div>
       </div>
       <div class="eyebrow">Local-first · Open source</div>
-      <h1>Organize your ComfyUI generations.</h1>
-      <p class="lede">Review a batch of images, compare result recipes, and keep the original FLUX or custom-node graph.</p>
+      <h1>See what changed between two ComfyUI outputs.</h1>
+      <p class="lede">Compare prompts, LoRAs, and settings. Keep the original workflow.</p>
       <div class="chips">
-        <span class="chip">Batch import</span>
-        <span class="chip">Compare results</span>
-        <span class="chip">Original graphs</span>
+        <span class="chip">Output folder import</span>
+        <span class="chip">Side-by-side comparison</span>
       </div>
-      <div class="meta">Browser ready · Windows beta · MIT licensed</div>
+      <div class="meta">Try in your browser · No account</div>
     </section>
 
-    <section class="product-shot">
-      <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-      <img src="screenshots/recipes.png" alt="PromptNook recipe library" />
-      <div class="privacy">Try now · No account</div>
+    <section class="product-shot" aria-label="Example comparison">
+      <div class="comparison">
+        <figure>
+          <img src="../public/samples/neon-street.jpg" alt="Rainy street with amber neon" />
+          <figcaption>Amber neon</figcaption>
+        </figure>
+        <figure>
+          <img src="../public/samples/neon-street-cool.jpg" alt="Rainy street with blue-violet neon" />
+          <figcaption>Blue-violet neon</figcaption>
+        </figure>
+      </div>
+      <div class="changed"><span>Example changes</span><span>Film grain LoRA · Steps 8 → 12</span></div>
     </section>
   </body>
 </html>
